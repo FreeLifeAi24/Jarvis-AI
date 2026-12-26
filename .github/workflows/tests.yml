@@ -25,9 +25,9 @@ jobs:
         shell: pwsh
         run: |
           $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'jarvis-test'
-          @('+ Testaufgabe', 'ende') | .\Start.cmd
+          @('+ Testaufgabe', 'ende') | .\Konsole.cmd
           if ($LASTEXITCODE -ne 0) { throw 'Start failed' }
-          $result = @('liste', 'ende') | .\Start.cmd
+          $result = @('liste', 'ende') | .\Konsole.cmd
           if ($LASTEXITCODE -ne 0 -or ($result -join ' ') -notmatch 'Testaufgabe') {
             throw 'Task missing after restart'
           }

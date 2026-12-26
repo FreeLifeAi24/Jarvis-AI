@@ -2,12 +2,12 @@
 cd /d "%~dp0"
 py -3 -V >nul 2>&1
 if errorlevel 1 goto python
-py -3 jarvis.py
+py -3 desktop.py
 goto done
 :python
 python -V >nul 2>&1
 if errorlevel 1 goto missing
-python jarvis.py
+python desktop.py
 goto done
 :missing
 echo Bitte Python 3.10 oder neuer installieren und erneut starten.

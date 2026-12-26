@@ -1,4 +1,4 @@
-"""Jarvis-AI 0.2.0: offline task manager and optional loopback chat."""
+"""Jarvis-AI 0.5.0: offline task manager and optional loopback chat."""
 import http.client
 import json
 import os
@@ -102,10 +102,10 @@ def _single(db, command, ask=chat):
 
 
 def main():
-    directory = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "Jarvis-AI"
+    directory = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "Jarvis-AI-Test-030"
     directory.mkdir(parents=True, exist_ok=True)
     db = connect(directory / "tasks.sqlite3")
-    print("JARVIS  0.2.0   |   Aufgaben lokal gespeichert")
+    print("JARVIS  0.5.0   |   Aufgaben lokal gespeichert")
     print("Nur ?, ki-auftrag und plan nutzen den Modellserver. plan sendet alle offenen Aufgaben.")
     print(HELP)
     try:

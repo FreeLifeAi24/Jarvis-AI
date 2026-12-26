@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Persönlicher Assistent</title><link rel="stylesheet" href="/style.css"><script src="/ui.js" defer></script></head>
+<body><header><strong>JARVIS</strong><small>0.5.0 &nbsp; / &nbsp; PRIVAT</small><span class="space"></span><button id="agenda">Erinnerungen <b id="num"></b></button><button id="model">Modell</button><button id="quit">Beenden</button></header>
+<main><aside>
+<div class="radar" aria-hidden="true"><div class="ticks"></div><div class="core"></div></div>
+<div class="status" id="status">Bereit</div>
+<nav><button data-tab="chat" class="selected">Dialog</button><button data-tab="tasks">Aufgaben <b id="count"></b></button><button data-tab="notes">Gedächtnis</button></nav>
+<section><small>WINDOWS ÖFFNEN</small><div id="apps"><button>Rechner</button><button>Editor</button><button>Explorer</button></div></section>
+</aside>
+<article>
+<button id="alarm" hidden></button>
+<div class="bar"><small id="mode">LOKAL</small><span class="space"></span><button id="voice">Stimme</button><button id="project">Projekt</button><button id="clear">Dialog leeren</button></div>
+<div id="chat" class="pane" aria-live="polite">
+<div id="welcome"><small>PERSÖNLICHER ASSISTENT</small><h1>Willkommen, Master<span>.</span></h1>
+<p>Was kann ich für dich tun?</p>
+<div id="examples"><button id="today">Mein Tag ↗</button><button data-fill="Notiere PC überprüfen und dann zeige offene Aufgaben">Auftrag planen ↗</button><button data-fill="Merke dir: ">Notiz speichern ↗</button><button data-fill="Öffne den Rechner">Rechner starten ↗</button></div></div></div>
+<div id="tasks" class="pane" hidden><h2>Aufgaben</h2><p>Klicke auf eine Aufgabe, um ihren Status zu ändern.</p><div id="taskList"></div></div>
+<div id="notes" class="pane" hidden><h2>Gedächtnis</h2><p>Diese Notizen bleiben auf deinem PC. Für Modellfragen kannst du die letzten zehn Notizen einmalig freigeben.</p><label class="savehistory"><input id="keep" type="checkbox"> Freie Gespräche auf diesem PC behalten</label>
+<p>Bis zu 100 Gesprächspaare im Klartext. Jarvis lädt die letzten sechs Paare und sucht bei Bedarf in älteren Fragen. Ausschalten löscht das Gesprächsarchiv. Notizen bleiben erhalten.</p><div id="noteList"></div></div>
+<div id="controls" hidden><button id="yes" class="primary">Ausführen</button><button id="no">Verwerfen</button></div>
+<div id="photo" hidden><img alt="Bildvorschau"><button id="remove">Bild entfernen</button></div>
+<div id="notice" role="status"></div>
+<div class="tools" id="tools">
+<select id="route" aria-label="Arbeitsweise"><option value="say">Dialog</option><option value="web">Internet</option><option value="code">Code besprechen</option><option value="edit">Änderung planen</option></select>
+<select id="source" aria-label="Quelldatei" hidden></select>
+<button id="export" hidden>Testkopie speichern</button></div>
+<div id="routeInfo"></div><form id="send"><textarea spellcheck="false" autocomplete="off" id="input" rows="2" maxlength="3000" placeholder="Schreib mir eine Nachricht …" aria-label="Nachricht"></textarea>
+<div class="bar"><button type="button" id="mic">Mikrofon</button><button type="button" id="capture">Bildschirm</button><label id="fileLabel">Bild<input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden></label><span class="space"></span><button class="primary" id="submit">Senden ↑</button></div></form>
+<footer><label><input id="memory" type="checkbox"> Notizen für diese Chatfrage nutzen</label><span id="hint">Enter sendet</span></footer>
+</article></main>
+<dialog id="soundPanel">
+<small>SPRACHAUSGABE</small><h2>Deine Stimme</h2>
+<p>Das Profil „Butler“ spricht ruhig und etwas tiefer. Die verfügbaren Stimmen hängen von deinem PC ab.</p>
+<label>Lokale Stimme<select id="speaker"></select></label>
+<div class="bar"><button id="butler">Butler</button><button id="neutral">Neutral</button><button id="audition">Hörprobe</button></div>
+<label>Tempo <output id="speedValue"></output><input type="range" min="0.75" max="1.25" step="0.01" value="0.94" id="speed"></label>
+<label>Tonhöhe <output id="pitchValue"></output><input type="range" min="0.65" max="1.25" step="0.01" value="0.88" id="pitch"></label>
+<label><input type="checkbox" id="readAloud"> Antworten automatisch vorlesen</label>
+<p id="speechInfo" role="status"></p><button id="soundClose">Schließen</button> <button class="primary" id="soundSave">Speichern</button>
+</dialog>
+<dialog id="lab"><small>PRIVATE WERKSTATT</small><h2>Projekt und Sicherungen</h2>
+<p>Die Übersicht zeigt die Programmstruktur. Entwürfe bleiben getrennt. Sicherungen enthalten nur Programmdateien.</p>
+<div class="bar"><button id="mapProject">Übersicht</button><button id="testProject">Prüfen</button><button id="makeCopy">Sichern</button></div>
+<label>Programmstand<select id="copies"></select></label>
+<button id="recover">In neuem Ordner wiederherstellen</button>
+<p id="result" role="status"></p>
+<button id="closeLab">Schließen</button></dialog>
+<dialog id="clock">
+<small>LOKAL &nbsp; / &nbsp; MEIN TAG</small><h2>Erinnerungen</h2>
+<p>Halte Jarvis und diesen Tab geöffnet. Verpasste Erinnerungen erscheinen beim nächsten Start.</p>
+<div id="events"></div>
+<form id="newEvent"><label>Woran soll ich dich erinnern?<input required maxlength="200" id="subject" spellcheck="false" placeholder="z. B. Wasser trinken"></label>
+<label>Ortszeit<input type="datetime-local" required id="when"></label>
+<div id="eventStatus" role="status"></div>
+<button type="button" id="closeClock">Schließen</button> <button class="primary">Hinzufügen</button></form>
+</dialog><dialog id="settings"><form id="config"><small>127.0.0.1 &nbsp; / &nbsp; LOKAL</small><h2>Modell verbinden</h2><p>Wähle ein bereits installiertes Modell. Prüfe, dass der Server lokal rechnet und keine Daten weiterleitet.</p>
+<label>Port<input type="number" id="port" required min="1" max="65535"></label>
+<label>Modellname<input id="name" maxlength="200" placeholder="Leer lassen für Offline-Modus"></label>
+<button type="button" id="scan">Modelle suchen</button><button type="button" id="probe">Verbindung testen</button><div id="diagnostic" role="status"></div><div id="found"></div>
+<p>Der Test sendet nur eine kurze Testfrage. Die Suche prüft deinen Port sowie 11434, 8080 und 1234 auf diesem PC. Ein Wechsel leert den Modellkontext.</p>
+<button type="button" id="back">Zurück</button> <button class="primary">Speichern</button></form></dialog></body></html>
