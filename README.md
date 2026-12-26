@@ -37,3 +37,7 @@ Mit `? Wie plane ich eine kurze Arbeitspause?` sendest du nur diese Frage. Mit `
 ## Entwicklung
 
 Keine externen Python-Pakete nötig. Starte `python -m unittest -v` im Projektordner. Die Tests verwenden temporäre Daten und einen lokalen Testserver. Sie benötigen kein KI-Modell. Für Fehlerberichte bitte Python-Version, Betriebssystem, Schritte und erwartetes Verhalten angeben. Verwende erfundene Aufgaben und lade keine Datenbank hoch.
+
+## Lizenz
+
+[MIT-Lizenz](LICENSE) © 2026 FreeLifeAi24. Für separat installierte Modelle gelten deren eigene Lizenzen.
