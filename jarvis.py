@@ -1,9 +1,11 @@
-"""Jarvis-AI 0.1.0: offline task manager and optional loopback chat."""
+"""Jarvis-AI 0.2.0: offline task manager and optional loopback chat."""
 import http.client
 import json
 import os
 from pathlib import Path
 import sqlite3
+
+from planner import workflow
 
 HELP = """+ Text             Aufgabe anlegen
 liste              Offene Aufgaben zeigen
@@ -13,6 +15,10 @@ fertig 3           Aufgabe 3 abschließen
 offen 3            Aufgabe 3 wieder öffnen
 ? Frage            Frage an das lokale Modell senden
 plan               Offene Aufgaben vom lokalen Modell sortieren lassen
+auftrag Text       Schritte offline planen, mit Semikolon trennen
+ki-auftrag Text    Nur diesen Auftrag ans lokale Modell senden
+ausführen          Vorschau einmal ausführen
+abbrechen          Vorschau verwerfen
 hilfe              Befehle anzeigen
 ende               Programm schließen"""
 
@@ -48,16 +54,28 @@ def chat(prompt):
 
 def handle(db, command, ask=chat):
     op, _, arg = command.strip().partition(" ")
+    op = op.casefold()
+    if op in ("auftrag", "ki-auftrag", "ausführen", "ausfuehren", "abbrechen"):
+        try:
+            return workflow(db, op, arg.strip(), _single, ask)
+        except (OSError, http.client.HTTPException):
+            return "Modellserver nicht erreichbar. Nutze auftrag für die Offline-Planung."
+        except (ValueError, KeyError, TypeError, IndexError, RecursionError):
+            return "Kein gültiger Plan. Nichts geändert. Beispiel: auftrag notiere Einkauf; liste"
+    with db:
+        return _single(db, command, ask)
+
+
+def _single(db, command, ask=chat):
+    op, _, arg = command.strip().partition(" ")
     op, arg = op.casefold(), arg.strip()
     if op == "+" and arg:
-        with db:
-            row = db.execute("INSERT INTO tasks(title) VALUES (?)", (arg,))
+        row = db.execute("INSERT INTO tasks(title) VALUES (?)", (arg,))
         return f"Gespeichert als Nr. {row.lastrowid}."
     if op in ("fertig", "offen"):
         if not arg.isdecimal() or len(arg) > 18:
             return "Gib eine Aufgabennummer an, z. B. fertig 3."
-        with db:
-            row = db.execute("UPDATE tasks SET done=? WHERE id=?", (op == "fertig", int(arg)))
+        row = db.execute("UPDATE tasks SET done=? WHERE id=?", (op == "fertig", int(arg)))
         return f"Nr. {arg} ist {op}." if row.rowcount else "Nummer nicht gefunden."
     if op == "hilfe":
         return HELP
@@ -87,8 +105,8 @@ def main():
     directory = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "Jarvis-AI"
     directory.mkdir(parents=True, exist_ok=True)
     db = connect(directory / "tasks.sqlite3")
-    print("JARVIS  0.1.0   |   Aufgaben lokal gespeichert")
-    print("Nur ? und plan nutzen den Modellserver. plan sendet alle offenen Aufgaben.")
+    print("JARVIS  0.2.0   |   Aufgaben lokal gespeichert")
+    print("Nur ?, ki-auftrag und plan nutzen den Modellserver. plan sendet alle offenen Aufgaben.")
     print(HELP)
     try:
         while True:
