@@ -1,0 +1,33 @@
+name: Jarvis tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - name: Check Windows launcher and persistence
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'jarvis-test'
+          @('+ Testaufgabe', 'ende') | .\Start.cmd
+          if ($LASTEXITCODE -ne 0) { throw 'Start failed' }
+          $result = @('liste', 'ende') | .\Start.cmd
+          if ($LASTEXITCODE -ne 0 -or ($result -join ' ') -notmatch 'Testaufgabe') {
+            throw 'Task missing after restart'
+          }
