@@ -99,7 +99,7 @@ class PrivateTests(unittest.TestCase):
             self.assertTrue(r["draftReady"])
             self.assertFalse(list(self.folder.glob("**/*.zip")))
             self.assertTrue(self.bot.run({"action":"export"})["exported"])
-            path=next(self.folder.glob("**/*.zip"))
+            path=next((self.folder/"Entwuerfe").glob("Entwurf-*.zip"))
             with ZipFile(path) as z:
                 self.assertIn("<!-- local test -->",z.read("Jarvis-Entwurf/index.html").decode())
                 self.assertFalse(any("sqlite" in n for n in z.namelist()))
